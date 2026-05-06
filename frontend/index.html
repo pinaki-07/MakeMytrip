@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SkyWings – Flight Booking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="intro-screen">
+  <div class="intro-clouds">
+    <div class="icloud ic1"></div>
+    <div class="icloud ic2"></div>
+    <div class="icloud ic3"></div>
+  </div>
+  <div class="intro-plane-wrap">
+    <div class="intro-plane">
+      <div class="ip-body">
+        <div class="ip-nose"></div>
+        <div class="ip-fuselage"><div class="ip-windows"><span></span><span></span><span></span><span></span></div></div>
+        <div class="ip-tail-v"></div>
+      </div>
+      <div class="ip-wing-top"></div>
+      <div class="ip-wing-bot"></div>
+      <div class="ip-engine1"></div>
+      <div class="ip-engine2"></div>
+      <div class="ip-stab"></div>
+    </div>
+    <div class="ip-trail"></div>
+  </div>
+  <div class="intro-text">
+    <h1>SkyWings</h1>
+    <p>Welcome to Your Aeroplane Management Project</p>
+    <div class="intro-dots"><span></span><span></span><span></span></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast-wrap"></div>
+
+<!-- SPINNER -->
+<div id="spinner" class="hidden">
+  <div class="spin-box">
+    <div class="spin-ring"></div>
+    <i class="fas fa-plane spin-icon"></i>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-brand" onclick="showPage('home')">
+    <i class="fas fa-paper-plane nav-plane-icon"></i>
+    <span>SkyWings</span>
+  </div>
+  <ul class="nav-links" id="nav-links">
+    <li><a class="nav-link active" data-page="home" onclick="showPage('home')"><i class="fas fa-home"></i> Home</a></li>
+    <li><a class="nav-link" data-page="flights" onclick="showPage('flights')"><i class="fas fa-plane"></i> Flights</a></li>
+    <li><a class="nav-link" data-page="bookings" onclick="showPage('bookings')"><i class="fas fa-ticket-alt"></i> My Bookings</a></li>
+    <li><a class="nav-link" data-page="baggage" onclick="showPage('baggage')"><i class="fas fa-suitcase"></i> Baggage</a></li>
+    <li><a class="nav-link" data-page="profile" onclick="showPage('profile')"><i class="fas fa-user"></i> Profile</a></li>
+  </ul>
+  <div class="nav-auth" id="nav-auth">
+    <button class="btn-ghost" onclick="showPage('login')">Login</button>
+    <button class="btn-primary" onclick="showPage('signup')">Sign Up</button>
+  </div>
+  <div class="nav-user hidden" id="nav-user">
+    <span class="nav-username" id="nav-username"></span>
+    <button class="btn-ghost" onclick="doLogout()">Logout</button>
+  </div>
+  <button class="hamburger" id="hamburger" onclick="toggleMobileNav()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MAIN -->
+<main id="app">
+
+<!-- ===== HOME ===== -->
+<section id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-particles">
+      <span class="hc hc1"></span><span class="hc hc2"></span><span class="hc hc3"></span>
+    </div>
+    <div class="hero-content">
+      <span class="hero-badge">✈ India's #1 Flight Booking Platform</span>
+      <h1 class="hero-title">Find Your Perfect<br><span class="hero-grad">Flight Today</span></h1>
+      <p class="hero-sub">Search 50+ routes · Instant e-tickets · Best prices guaranteed</p>
+    </div>
+  </div>
+
+  <div class="search-wrapper">
+    <div class="search-card">
+      <div class="trip-type-bar">
+        <button class="tt-btn active" id="tt-one" onclick="setTrip('one',this)">
+          <i class="fas fa-arrow-right"></i> One Way
+        </button>
+        <button class="tt-btn" id="tt-round" onclick="setTrip('round',this)">
+          <i class="fas fa-exchange-alt"></i> Round Trip
+        </button>
+      </div>
+      <div class="search-grid">
+        <div class="search-field-wrap">
+          <label class="sf-label"><i class="fas fa-plane-departure"></i> From</label>
+          <select id="from-city" class="sf-input">
+            <option value="">Select Departure City</option>
+            <option value="Delhi">Delhi (DEL)</option>
+            <option value="Mumbai">Mumbai (BOM)</option>
+            <option value="Bangalore">Bangalore (BLR)</option>
+            <option value="Chennai">Chennai (MAA)</option>
+            <option value="Hyderabad">Hyderabad (HYD)</option>
+            <option value="Kolkata">Kolkata (CCU)</option>
+            <option value="Goa">Goa (GOI)</option>
+            <option value="Jaipur">Jaipur (JAI)</option>
+            <option value="Pune">Pune (PNQ)</option>
+            <option value="Ahmedabad">Ahmedabad (AMD)</option>
+          </select>
+        </div>
+
+        <button class="swap-cities-btn" onclick="swapCities()" title="Swap">
+          <i class="fas fa-exchange-alt"></i>
+        </button>
+
+        <div class="search-field-wrap">
+          <label class="sf-label"><i class="fas fa-plane-arrival"></i> To</label>
+          <select id="to-city" class="sf-input">
+            <option value="">Select Destination City</option>
+            <option value="Delhi">Delhi (DEL)</option>
+            <option value="Mumbai">Mumbai (BOM)</option>
+            <option value="Bangalore">Bangalore (BLR)</option>
+            <option value="Chennai">Chennai (MAA)</option>
+            <option value="Hyderabad">Hyderabad (HYD)</option>
+            <option value="Kolkata">Kolkata (CCU)</option>
+            <option value="Goa">Goa (GOI)</option>
+            <option value="Jaipur">Jaipur (JAI)</option>
+            <option value="Pune">Pune (PNQ)</option>
+            <option value="Ahmedabad">Ahmedabad (AMD)</option>
+          </select>
+        </div>
+
+        <div class="search-field-wrap">
+          <label class="sf-label"><i class="fas fa-calendar-alt"></i> Travel Date</label>
+          <input type="date" id="travel-date" class="sf-input"/>
+        </div>
+
+        <div class="search-field-wrap">
+          <label class="sf-label"><i class="fas fa-users"></i> Passengers</label>
+          <input type="number" id="pax-count" class="sf-input" min="1" max="9" value="1"/>
+        </div>
+
+        <button class="search-btn" onclick="searchFlights()">
+          <i class="fas fa-search"></i> Search Flights
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popular Routes -->
+  <div class="home-section">
+    <h2 class="section-heading">Popular Routes</h2>
+    <div class="routes-grid">
+      <div class="route-card" onclick="quickSearch('Delhi','Mumbai')">
+        <div class="route-bg r-del-bom"></div>
+        <div class="route-overlay">
+          <span class="route-cities">Delhi → Mumbai</span>
+          <span class="route-from">from ₹2,499</span>
+        </div>
+      </div>
+      <div class="route-card" onclick="quickSearch('Mumbai','Goa')">
+        <div class="route-bg r-bom-goi"></div>
+        <div class="route-overlay">
+          <span class="route-cities">Mumbai → Goa</span>
+          <span class="route-from">from ₹1,899</span>
+        </div>
+      </div>
+      <div class="route-card" onclick="quickSearch('Bangalore','Delhi')">
+        <div class="route-bg r-blr-del"></div>
+        <div class="route-overlay">
+          <span class="route-cities">Bangalore → Delhi</span>
+          <span class="route-from">from ₹3,199</span>
+        </div>
+      </div>
+      <div class="route-card" onclick="quickSearch('Chennai','Mumbai')">
+        <div class="route-bg r-maa-bom"></div>
+        <div class="route-overlay">
+          <span class="route-cities">Chennai → Mumbai</span>
+          <span class="route-from">from ₹2,799</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div class="home-section features-dark">
+    <h2 class="section-heading white">Why SkyWings?</h2>
+    <div class="features-grid">
+      <div class="feature-item"><div class="feat-icon"><i class="fas fa-shield-alt"></i></div><h3>Secure Payments</h3><p>Bank-grade encryption for all transactions</p></div>
+      <div class="feature-item"><div class="feat-icon"><i class="fas fa-tag"></i></div><h3>Best Prices</h3><p>Guaranteed lowest fares on all routes</p></div>
+      <div class="feature-item"><div class="feat-icon"><i class="fas fa-bolt"></i></div><h3>Instant Tickets</h3><p>PDF e-ticket auto-downloads after payment</p></div>
+      <div class="feature-item"><div class="feat-icon"><i class="fas fa-headset"></i></div><h3>24/7 Support</h3><p>Round the clock customer assistance</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FLIGHTS ===== -->
+<section id="page-flights" class="page">
+  <div class="page-top-bar">
+    <div>
+      <h2 id="flights-title">Available Flights</h2>
+    </div>
+    <div class="filter-bar">
+      <label class="filter-label">Sort:</label>
+      <select id="sort-select" class="filter-select" onchange="sortFlights(this.value)">
+        <option value="price">Lowest Price</option>
+        <option value="dep">Earliest Departure</option>
+        <option value="dur">Shortest Duration</option>
+      </select>
+    </div>
+  </div>
+  <div id="flights-container" class="flights-container">
+    <div class="empty-state">
+      <i class="fas fa-search"></i>
+      <p>Search for flights from the Home page</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BOOKING ===== -->
+<section id="page-booking" class="page">
+  <div class="page-top-bar">
+    <button class="back-btn" onclick="showPage('flights')"><i class="fas fa-arrow-left"></i> Back</button>
+    <h2>Complete Booking</h2>
+  </div>
+  <div class="two-col-layout">
+    <div class="form-card">
+      <h3 class="card-title"><i class="fas fa-user-circle"></i> Passenger Details</h3>
+      <div class="form-row-2">
+        <div class="form-field">
+          <label>Full Name *</label>
+          <input type="text" id="b-name" placeholder="Rahul Sharma" class="form-input"/>
+        </div>
+        <div class="form-field">
+          <label>Email *</label>
+          <input type="email" id="b-email" placeholder="you@email.com" class="form-input"/>
+        </div>
+        <div class="form-field">
+          <label>Phone *</label>
+          <input type="tel" id="b-phone" placeholder="+91 98765 43210" class="form-input"/>
+        </div>
+        <div class="form-field">
+          <label>Passengers</label>
+          <input type="number" id="b-pax" class="form-input" min="1" max="9" value="1" oninput="recalcTotal()"/>
+        </div>
+      </div>
+      <div class="form-field" style="margin-top:12px">
+        <label>Seat Preference</label>
+        <div class="seat-group">
+          <button class="seat-opt active" onclick="chooseSeat('Window',this)"><i class="fas fa-window-maximize"></i> Window</button>
+          <button class="seat-opt" onclick="chooseSeat('Aisle',this)"><i class="fas fa-arrows-alt-h"></i> Aisle</button>
+          <button class="seat-opt" onclick="chooseSeat('Middle',this)"><i class="fas fa-minus"></i> Middle</button>
+        </div>
+      </div>
+      <div class="form-field" style="margin-top:12px">
+        <label>Meal Preference</label>
+        <select id="b-meal" class="form-input">
+          <option value="Vegetarian">Vegetarian</option>
+          <option value="Non-Vegetarian">Non-Vegetarian</option>
+          <option value="Vegan">Vegan</option>
+          <option value="No Meal">No Meal</option>
+        </select>
+      </div>
+    </div>
+    <div class="summary-card">
+      <h3 class="card-title"><i class="fas fa-receipt"></i> Booking Summary</h3>
+      <div id="booking-flight-summary"></div>
+      <div id="price-rows"></div>
+      <div id="total-row" class="total-row"></div>
+      <button class="btn-primary full-w" onclick="goToPayment()">
+        <i class="fas fa-lock"></i> Proceed to Payment
+      </button>
+      <p class="secure-tag"><i class="fas fa-shield-alt"></i> 100% Secure &amp; Encrypted</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PAYMENT ===== -->
+<section id="page-payment" class="page">
+  <div class="page-top-bar">
+    <button class="back-btn" onclick="showPage('booking')"><i class="fas fa-arrow-left"></i> Back</button>
+    <h2>Payment</h2>
+  </div>
+  <div class="two-col-layout">
+    <div class="form-card">
+      <div class="pay-tabs">
+        <button class="pay-tab active" onclick="switchPayTab('card',this)"><i class="fas fa-credit-card"></i> Card</button>
+        <button class="pay-tab" onclick="switchPayTab('upi',this)"><i class="fas fa-mobile-alt"></i> UPI</button>
+        <button class="pay-tab" onclick="switchPayTab('nb',this)"><i class="fas fa-university"></i> Net Banking</button>
+      </div>
+
+      <!-- Card -->
+      <div id="tab-card">
+        <div class="card-visual">
+          <div class="cv-chip"><i class="fas fa-microchip"></i></div>
+          <div class="cv-number" id="cv-num">•••• •••• •••• ••••</div>
+          <div class="cv-bottom">
+            <div><div class="cv-lbl">Card Holder</div><div class="cv-val" id="cv-name">YOUR NAME</div></div>
+            <div><div class="cv-lbl">Expires</div><div class="cv-val" id="cv-exp">MM/YY</div></div>
+            <i class="fab fa-cc-visa cv-brand"></i>
+          </div>
+        </div>
+        <div class="form-row-2" style="margin-top:16px">
+          <div class="form-field full-span">
+            <label>Card Number</label>
+            <input id="c-num" class="form-input" maxlength="19" placeholder="1234 5678 9012 3456" oninput="formatCardNum(this)"/>
+          </div>
+          <div class="form-field">
+            <label>Card Holder Name</label>
+            <input id="c-name" class="form-input" placeholder="Rahul Sharma" oninput="document.getElementById('cv-name').textContent=this.value||'YOUR NAME'"/>
+          </div>
+          <div class="form-field">
+            <label>Expiry (MM/YY)</label>
+            <input id="c-exp" class="form-input" maxlength="5" placeholder="MM/YY" oninput="formatExpiry(this);document.getElementById('cv-exp').textContent=this.value||'MM/YY'"/>
+          </div>
+          <div class="form-field">
+            <label>CVV</label>
+            <input id="c-cvv" class="form-input" type="password" maxlength="3" placeholder="•••"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPI -->
+      <div id="tab-upi" class="hidden">
+        <div class="upi-grid">
+          <div class="upi-opt" onclick="pickUPI(this,'GPay')"><div class="upi-logo gpay">G</div><span>Google Pay</span></div>
+          <div class="upi-opt" onclick="pickUPI(this,'PhonePe')"><div class="upi-logo phonepe">P</div><span>PhonePe</span></div>
+          <div class="upi-opt" onclick="pickUPI(this,'Paytm')"><div class="upi-logo paytm">₹</div><span>Paytm</span></div>
+          <div class="upi-opt" onclick="pickUPI(this,'BHIM')"><div class="upi-logo bhim">B</div><span>BHIM</span></div>
+        </div>
+        <div class="form-field" style="margin-top:12px">
+          <label>Or Enter UPI ID</label>
+          <input id="upi-id" class="form-input" placeholder="yourname@upi"/>
+        </div>
+      </div>
+
+      <!-- Net Banking -->
+      <div id="tab-nb" class="hidden">
+        <div class="banks-grid">
+          <div class="bank-item" onclick="pickBank(this,'SBI')">SBI</div>
+          <div class="bank-item" onclick="pickBank(this,'HDFC')">HDFC</div>
+          <div class="bank-item" onclick="pickBank(this,'ICICI')">ICICI</div>
+          <div class="bank-item" onclick="pickBank(this,'Axis')">Axis</div>
+          <div class="bank-item" onclick="pickBank(this,'Kotak')">Kotak</div>
+          <div class="bank-item" onclick="pickBank(this,'PNB')">PNB</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <h3 class="card-title"><i class="fas fa-receipt"></i> Order Summary</h3>
+      <div id="pay-summary-rows"></div>
+      <div id="pay-total-row" class="total-row"></div>
+      <button class="btn-pay" onclick="processPayment()">
+        <i class="fas fa-lock"></i> Pay Now <span id="pay-btn-amount"></span>
+      </button>
+      <div class="trust-badges">
+        <i class="fab fa-cc-visa"></i>
+        <i class="fab fa-cc-mastercard"></i>
+        <i class="fas fa-shield-alt"></i>
+        <i class="fas fa-lock"></i>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SUCCESS ===== -->
+<section id="page-success" class="page">
+  <div class="success-page">
+    <div class="success-anim">
+      <div class="success-ring"><i class="fas fa-check"></i></div>
+      <div class="success-plane-float"><i class="fas fa-plane"></i></div>
+    </div>
+    <h2>Booking Confirmed! 🎉</h2>
+    <p>Your e-ticket has been auto-downloaded to your device.</p>
+    <div class="bid-display" id="success-ids"></div>
+    <div class="success-btns">
+      <button class="btn-primary" onclick="redownloadTicket()"><i class="fas fa-download"></i> Download Again</button>
+      <button class="btn-ghost dark" onclick="showPage('bookings')"><i class="fas fa-list"></i> My Bookings</button>
+      <button class="btn-ghost dark" onclick="showPage('home')"><i class="fas fa-home"></i> Home</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MY BOOKINGS ===== -->
+<section id="page-bookings" class="page">
+  <div class="page-top-bar">
+    <h2><i class="fas fa-ticket-alt"></i> My Bookings</h2>
+  </div>
+  <div class="table-section" id="bookings-section"></div>
+</section>
+
+<!-- ===== BAGGAGE ===== -->
+<section id="page-baggage" class="page">
+  <div class="page-top-bar"><h2><i class="fas fa-suitcase"></i> Baggage Management</h2></div>
+  <div class="two-col-layout">
+    <div class="form-card">
+      <h3 class="card-title">Check Extra Charges</h3>
+      <div class="form-field"><label>Booking ID</label><input id="bag-bookid" class="form-input" placeholder="e.g. SKY-ABC1234"/></div>
+      <div class="form-field" style="margin-top:12px"><label>Total Baggage Weight (kg)</label><input id="bag-weight" type="number" class="form-input" min="0" max="200" placeholder="Enter weight in kg"/></div>
+      <button class="btn-primary" style="margin-top:16px;width:100%" onclick="calculateBaggage()"><i class="fas fa-calculator"></i> Calculate Charges</button>
+      <div id="bag-result" class="bag-result hidden"></div>
+    </div>
+    <div class="form-card">
+      <h3 class="card-title"><i class="fas fa-info-circle"></i> Baggage Policy</h3>
+      <div class="policy-list">
+        <div class="policy-row"><span class="pi green"><i class="fas fa-check-circle"></i></span><div><strong>Free: up to 15 kg</strong><p>Included in Economy class ticket</p></div></div>
+        <div class="policy-row"><span class="pi yellow"><i class="fas fa-exclamation-circle"></i></span><div><strong>15–20 kg → ₹500</strong><p>Flat charge, book at counter</p></div></div>
+        <div class="policy-row"><span class="pi red"><i class="fas fa-times-circle"></i></span><div><strong>Above 20 kg → ₹500 + ₹300/kg</strong><p>Per extra kg charge applies</p></div></div>
+        <div class="policy-row"><span class="pi blue"><i class="fas fa-briefcase"></i></span><div><strong>Cabin baggage: 7 kg free</strong><p>1 piece, hand luggage only</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PROFILE ===== -->
+<section id="page-profile" class="page">
+  <div class="page-top-bar"><h2><i class="fas fa-user-circle"></i> My Profile</h2></div>
+  <div class="profile-wrap" id="profile-wrap"></div>
+</section>
+
+<!-- ===== LOGIN (compact OAuth2) ===== -->
+<section id="page-login" class="page auth-page">
+  <div class="auth-scene">
+    <div class="auth-card compact">
+      <div class="auth-logo"><i class="fas fa-paper-plane"></i><span>SkyWings</span></div>
+      <h2 class="auth-title">Welcome Back</h2>
+      <p class="auth-sub">Sign in to continue</p>
+
+      <!-- OAuth2 Buttons -->
+      <div class="oauth-stack">
+        <button class="oauth-btn google" onclick="oauthLogin('Google')">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          <span>Continue with Google</span>
+          <span class="oauth-tag">OAuth2</span>
+        </button>
+        <button class="oauth-btn github" onclick="oauthLogin('GitHub')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+          <span>Continue with GitHub</span>
+          <span class="oauth-tag">OAuth2</span>
+        </button>
+      </div>
+
+      <div class="divider-line"><span>or sign in with email</span></div>
+
+      <div class="form-field sm"><label>Email</label><input type="email" id="login-email" class="form-input" placeholder="you@email.com"/></div>
+      <div class="form-field sm">
+        <label>Password</label>
+        <div class="pass-row">
+          <input type="password" id="login-pass" class="form-input" placeholder="••••••••"/>
+          <button class="eye-toggle" onclick="togglePwd('login-pass')"><i class="fas fa-eye"></i></button>
+        </div>
+      </div>
+      <div class="auth-row"><label class="chk-label"><input type="checkbox"> Remember me</label><a class="link-text" onclick="showToast('Reset link sent! (demo)','info')">Forgot password?</a></div>
+      <button class="btn-primary full-w" onclick="doLogin()"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+      <p class="auth-switch">New here? <a class="link-text" onclick="showPage('signup')">Create account</a></p>
+      <div class="demo-hint">Demo: <strong>demo@skywings.com</strong> / <strong>demo1234</strong></div>
+      <div class="powered-by"><i class="fas fa-lock"></i> Secured by Auth0 · OAuth 2.0</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SIGNUP (compact OAuth2) ===== -->
+<section id="page-signup" class="page auth-page">
+  <div class="auth-scene">
+    <div class="auth-card compact">
+      <div class="auth-logo"><i class="fas fa-paper-plane"></i><span>SkyWings</span></div>
+      <h2 class="auth-title">Create Account</h2>
+      <p class="auth-sub">Join SkyWings – it's free!</p>
+
+      <div class="oauth-stack">
+        <button class="oauth-btn google" onclick="oauthLogin('Google')">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          <span>Sign up with Google</span>
+          <span class="oauth-tag">OAuth2</span>
+        </button>
+        <button class="oauth-btn github" onclick="oauthLogin('GitHub')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+          <span>Sign up with GitHub</span>
+          <span class="oauth-tag">OAuth2</span>
+        </button>
+      </div>
+
+      <div class="divider-line"><span>or create with email</span></div>
+      <div class="form-row-2 tight">
+        <div class="form-field sm"><label>First Name</label><input type="text" id="s-first" class="form-input" placeholder="Rahul"/></div>
+        <div class="form-field sm"><label>Last Name</label><input type="text" id="s-last" class="form-input" placeholder="Sharma"/></div>
+      </div>
+      <div class="form-field sm"><label>Email</label><input type="email" id="s-email" class="form-input" placeholder="you@email.com"/></div>
+      <div class="form-field sm"><label>Phone</label><input type="tel" id="s-phone" class="form-input" placeholder="+91 98765 43210"/></div>
+      <div class="form-field sm">
+        <label>Password</label>
+        <div class="pass-row">
+          <input type="password" id="s-pass" class="form-input" placeholder="Minimum 8 characters"/>
+          <button class="eye-toggle" onclick="togglePwd('s-pass')"><i class="fas fa-eye"></i></button>
+        </div>
+      </div>
+      <label class="chk-label sm-top"><input type="checkbox" id="s-terms"> I agree to <a class="link-text">Terms &amp; Conditions</a></label>
+      <button class="btn-primary full-w" style="margin-top:10px" onclick="doSignup()"><i class="fas fa-user-plus"></i> Create Account</button>
+      <p class="auth-switch">Already have an account? <a class="link-text" onclick="showPage('login')">Sign In</a></p>
+      <div class="powered-by"><i class="fas fa-lock"></i> Secured by Auth0 · OAuth 2.0</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand"><i class="fas fa-paper-plane"></i> SkyWings<span>Your trusted flight partner</span></div>
+    <div class="footer-links"><h4>Company</h4><a>About Us</a><a>Careers</a><a>Contact</a></div>
+    <div class="footer-links"><h4>Support</h4><a>Help Center</a><a>Cancellation</a><a>Baggage Policy</a></div>
+    <div class="footer-links"><h4>Legal</h4><a>Privacy Policy</a><a>Terms of Service</a><a>Cookie Policy</a></div>
+  </div>
+  <div class="footer-bottom">© 2024 SkyWings · Portfolio Project · Built with HTML, CSS &amp; JavaScript</div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
